@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ============================================
+           MULTIPLE CHOICE QUESTION PAGE (PAGE 1)
+           ============================================ */
+        #page1 {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #page1.hidden {
+            display: none;
+        }
+
+        .question-container {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-text {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Wrong answer image */
+        .wrong-answer-img {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 400px;
+            max-height: 400px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .wrong-answer-img.show {
+            opacity: 1;
+        }
+
+        /* ============================================
+           IMAGE GALLERY PAGE (PAGE 2)
+           ============================================ */
+        #page2 {
+            display: none;
+            height: 100vh;
+            background: white;
+            position: relative;
+        }
+
+        #page2.active {
+            display: block;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: calc(100vh - 120px);
+            position: relative;
+        }
+
+        .center-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Surrounding images */
+        .surrounding-images {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .surround-img {
+            position: absolute;
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 1.5s ease;
+        }
+
+        .surround-img.descended {
+            opacity: 1;
+        }
+
+        /* Position the 4 images in a dome/arc above center */
+        .surround-img:nth-child(1) {
+            left: 25%;
+            top: -200px;
+        }
+
+        .surround-img:nth-child(1).descended {
+            top: 35%;
+        }
+
+        .surround-img:nth-child(2) {
+            right: 25%;
+            top: -200px;
+        }
+
+        .surround-img:nth-child(2).descended {
+            top: 40%;
+        }
+
+        .surround-img:nth-child(3) {
+            right: 35%;
+            top: -200px;
+        }
+
+        .surround-img:nth-child(3).descended {
+            top: 8%;
+        }
+
+        .surround-img:nth-child(4) {
+            right: 20%;
+            top: -200px;
+        }
+
+        .surround-img:nth-child(4).descended {
+            top: 15%;
+        }
+
+        /* Chat bubbles */
+        .chat-bubble {
+            position: absolute;
+            background: white;
+            padding: 12px 18px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            font-size: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease 1.5s;
+            z-index: 10;
+            font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            white-space: nowrap;
+        }
+
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+
+        .surround-img.descended .chat-bubble {
+            opacity: 1;
+        }
+
+        /* Position bubbles above each image */
+        .surround-img:nth-child(1) .chat-bubble {
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .surround-img:nth-child(2) .chat-bubble {
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .surround-img:nth-child(3) .chat-bubble {
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .surround-img:nth-child(4) .chat-bubble {
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Button container */
+        .button-container {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .main-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .left-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .right-btn {
+            background: #764ba2;
+            color: white;
+        }
+
+        .main-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Arrow labels */
+        .arrow-label {
+            position: absolute;
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .left-arrow-label {
+            top: -60px;
+            left: -80px;
+        }
+
+        .right-arrow-label {
+            top: -60px;
+            right: -80px;
+        }
+
+        .arrow-svg {
+            width: 80px;
+            height: 60px;
+        }
+
+        /* ============================================
+           CREDITS PAGE (PAGE 3)
+           ============================================ */
+        #page3 {
+            display: none;
+            height: 100vh;
+            background: black;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #page3.active {
+            display: block;
+        }
+
+        #page3.fade-in {
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .credits-container {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            animation: scrollUp 15s linear forwards;
+        }
+
+        @keyframes scrollUp {
+            from {
+                bottom: -100%;
+            }
+            to {
+                bottom: 120%;
+            }
+        }
+
+        .credits-text {
+            font-size: 20px;
+            line-height: 2;
+            padding: 0 50px;
+        }
+
+        .credits-text p {
+            margin-bottom: 30px;
+        }
+
+        .credits-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .final-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInFinal 2s ease 15s forwards;
+        }
+
+        @keyframes fadeInFinal {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+         PAGE 1: MULTIPLE CHOICE QUESTION
+         ============================================ -->
+    <div id="page1">
+        <div class="question-container">
+            <!-- 📝 EDIT YOUR QUESTION HERE -->
+            <div class="question-text">
+                M là ai mà đòi mở cái thiệp này?
+            </div>
+            
+            <div class="options">
+                <!-- 📝 EDIT YOUR ANSWER OPTIONS HERE
+                     Add data-correct="true" to the CORRECT answer -->
+                <button class="option-btn" data-correct="false">nữ chính tấm ảnh thanh xuân vườn trường với bạn N</button>
+                <button class="option-btn" data-correct="false">tự gọi là tiên mai mối những mai mãi đ ra cái mối</button>
+                <button class="option-btn" data-correct="false">tuni nguỹn</button>
+                <button class="option-btn" data-correct="true">all of the above</button>
+            </div>
+        </div>
+
+        <!-- 🖼️ WRONG ANSWER IMAGE
+             Replace src with your image URL or path -->
+        <img src="images/meme.gif" 
+             alt="Wrong Answer" 
+             class="wrong-answer-img" 
+             id="wrongImg">
+    </div>
+
+    <!-- ============================================
+         PAGE 2: IMAGE GALLERY WITH CHAT BUBBLES
+         ============================================ -->
+    <div id="page2">
+        <div class="image-container">
+            <!-- 🖼️ CENTER IMAGE
+                 Replace src with your image URL or path -->
+            <img src="images/bday.jpg" 
+                 alt="Center Image" 
+                 class="center-image">
+
+            <!-- 🖼️ SURROUNDING IMAGES (4 images that descend)
+                 Replace src with your image URLs or paths -->
+            <div class="surrounding-images" id="surroundingImages">
+                <div class="surround-img">
+                    <img src="images/img1.jpg" 
+                         alt="Image 1" 
+                         style="width: 100%; border-radius: 10px;">
+                    <!-- 📝 EDIT CHAT BUBBLE TEXT HERE -->
+                    <div class="chat-bubble">Chúc mừng sinh nhật Tuệ Nhi!</div>
+                </div>
+
+                <div class="surround-img">
+                    <img src="images/img2.jpg" 
+                         alt="Image 2" 
+                         style="width: 100%; border-radius: 10px;">
+                    <!-- 📝 EDIT CHAT BUBBLE TEXT HERE -->
+                    <div class="chat-bubble">Chúc mừng sinh nhật Tuệ Nhi!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BUTTONS WITH ARROW LABELS -->
+        <div class="button-container">
+            <div style="position: relative;">
+                <div class="arrow-label left-arrow-label">
+                    <!-- 📝 EDIT LEFT ARROW LABEL TEXT HERE -->
+                    <span>Bấm cái này trước nè</span>
+                    <svg class="arrow-svg" viewBox="0 0 80 60">
+                        <path d= "M 0 20 Q 20 10, 30 40 L 20 35 L 31 40 L 32 27" 
+                        
+                              stroke="#667eea" 
+                              stroke-width="4" 
+                              fill="none" 
+                              stroke-linecap="butt"/>
+                    </svg>
+                </div>
+                <!-- 📝 EDIT LEFT BUTTON TEXT HERE -->
+                <button class="main-btn left-btn" id="leftBtn">Vào lễ</button>
+            </div>
+
+            <div style="position: relative;">
+                <div class="arrow-label right-arrow-label">
+                    <svg class="arrow-svg" viewBox="0 0 80 60">
+                        <path d="M 70 20 Q 40 10, 30 40 L 25 30 L 30 45 L 40 35" 
+                              stroke="#764ba2" 
+                              stroke-width="8" 
+                              fill="none" 
+                              stroke-linecap="round"/>
+                    </svg>
+                    <!-- 📝 EDIT RIGHT ARROW LABEL TEXT HERE -->
+                    <span>Rồi hẵng bấm cái này, k làm theo hối hận ráng chịu</span>
+                </div>
+                <!-- 📝 EDIT RIGHT BUTTON TEXT HERE -->
+                <button class="main-btn right-btn" id="rightBtn">Kết lễ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         PAGE 3: MOVIE CREDITS
+         ============================================ -->
+    <div id="page3">
+        <div class="credits-container">
+            <div class="credits-text">
+                <!-- 📝 EDIT CREDITS TEXT HERE
+                     Add as many paragraphs as you need -->
+                <p class="credits-title">HAPPY BIRTHDAY!</p>
+
+                <p> Lời cuối chúc Tuệ Nhi một ngày sinh nhật (trễ) vui vẻ, thành tích học tập thủ khoa, 
+                </p>
+                <p>tình trường suôn sẻ đầy nam thần xếp hàng theo đuổi, </p>
+                <p>thành công hóa phú bà tiền đếm không hết mua đồ không nhìn giá. </p>
+            
+                
+                <p>Directed by: Trung</p>
+                
+                <p>Special Thanks to: Jun</p>
+                
+                <p>Executive Producer: đần</p>
+                
+                <p>Written by: trung</p>
+                
+            </div>
+        </div>
+
+        <!-- 📝 EDIT FINAL MESSAGE HERE (appears after credits finish) -->
+        <div class="final-message">
+            blè (đừng xóa locket t)
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PAGE 1: MULTIPLE CHOICE LOGIC
+        // ============================================
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const page3 = document.getElementById('page3');
+        const wrongImg = document.getElementById('wrongImg');
+        const optionButtons = document.querySelectorAll('.option-btn');
+
+        optionButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const isCorrect = btn.getAttribute('data-correct') === 'true';
+                
+                if (isCorrect) {
+                    // Correct answer - go to page 2
+                    page1.classList.add('hidden');
+                    page2.classList.add('active');
+                } else {
+                    // Wrong answer - show image for 1 second
+                    wrongImg.classList.add('show');
+                    setTimeout(() => {
+                        wrongImg.classList.remove('show');
+                    }, 1000);
+                }
+            });
+        });
+
+        // ============================================
+        // PAGE 2: IMAGE GALLERY LOGIC
+        // ============================================
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const surroundingImages = document.querySelectorAll('.surround-img');
+        
+        let imagesDescended = false;
+
+        leftBtn.addEventListener('click', () => {
+            if (!imagesDescended) {
+                surroundingImages.forEach(img => {
+                    img.classList.add('descended');
+                });
+                imagesDescended = true;
+            }
+        });
+
+        rightBtn.addEventListener('click', () => {
+            page2.classList.remove('active');
+            page3.classList.add('active', 'fade-in');
+        });
+    </script>
+
+</body>
+</html>
